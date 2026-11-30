@@ -1,0 +1,127 @@
+\documentclass[a4paper,10pt]{ltjsarticle}
+\usepackage[margin=20mm]{geometry}
+\usepackage{amsmath,booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+\title{研究進捗：波面の回転補償とポリゴン法への適用条件}
+\author{}
+\date{2026年11月29日}
+\begin{document}
+\maketitle
+\section{研究目的と先行研究}
+複数ポリゴンから生成済みの複素ホログラム1枚を入力とし、各面の頂点や初期傾斜を再参照せず、物体の相対回転後のホログラムを求めたい。以下では回転中心を原点とし、並進と遮蔽の変化を除いて考える。
+
+Symeonidouら\cite{symeonidou}は、既存フレームの角スペクトルを回転・並進させ、動画のホログラム生成を効率化した。直前フレームを変換する方法（MCPF）と、参照フレームから累積運動を適用する方法（MCRC）を比較し、点群のレイトレーシングおよびPhong照明を用いる計算法で評価した。論文の式(14)では座標写像とヤコビアンに加え、回転中心への伝搬、逆伝搬、横方向の位相因子を扱う。
+
+\section{点光源・平面波に共通する回転則}
+式(21)の点光源モデルでは、光源位置 $\mathbf s_i$ と重み $A_i$ に対し
+\[
+ \psi_i(\mathbf r)=A_i K(|\mathbf r-\mathbf s_i|),\qquad
+ K(d)=e^{\mathrm i k d}/d,\quad k=2\pi/\lambda .
+\]
+$A_i$ が不変なら、回転後の距離
+$|\mathbf r-R\mathbf s_i|=|R^{\mathsf T}\mathbf r-\mathbf s_i|$ により、
+回転後の波面は $\psi_i(R^{\mathsf T}\mathbf r)$ となる。平面波
+$\psi(\mathbf r)=A e^{\mathrm i\mathbf k\cdot\mathbf r}$ についても、
+$(R\mathbf k)\cdot\mathbf r=\mathbf k\cdot R^{\mathsf T}\mathbf r$ から同じ関係が得られる。
+この関係は平面波の和および角スペクトル積分に拡張できる。
+
+空間周波数を波数の $1/(2\pi)$ とし、出力周波数を $(u,v,w)$、
+$w=\sqrt{\lambda^{-2}-u^2-v^2}$ とする。入力側の参照座標は
+$(\alpha,\beta,\gamma)^{\mathsf T}=R^{\mathsf T}(u,v,w)^{\mathsf T}$ であり、
+同じ前方伝搬枝に属する範囲で、変数変換により
+\[
+ G_{\rm rot}(u,v)=G(\alpha,\beta)
+ \left|\det\frac{\partial(\alpha,\beta)}{\partial(u,v)}\right|.
+\]
+軸上の回転中心 $(0,0,z_o)$ に対しては、論文の式(14)を
+$H(u,v;-z_o)G_{\rm rot}^{(z_o)}(u,v)$ と書ける。ここで
+$G_{\rm rot}^{(z_o)}=G(\alpha,\beta)H(\alpha,\beta;z_o)|J|$、
+$H(u,v;z)=e^{2\pi\mathrm i z w}$ である。
+この演算は共通のスペクトル写像を使うため線形であり、各成分の波面が同じ剛体回転に従えば合成場に一度だけ適用できる。
+
+\clearpage
+\section{キャリア表現と物理的な照明}
+物理波面を $\psi=c h$、キャリアを $c(\mathbf r)=e^{\mathrm i\mathbf k_c\cdot\mathbf r}$ とする。物理波面を能動回転し、同じキャリアで再表現すると、
+\[
+ h_{\rm rot}(\mathbf r)
+ =e^{\mathrm i(R\mathbf k_c-\mathbf k_c)\cdot\mathbf r}h(R^{\mathsf T}\mathbf r).
+\]
+例えば $z$ 軸キャリアを $y$ 軸まわりに角度 $\theta$ だけ回すと、
+$z=0$ 面での横周波数差は $\sin\theta/\lambda$ となる。
+これは同じ物理波面の表現を変えるための位相項であり、以下の面上の照明条件とは区別する。
+キャリアを除いた縦周波数は、物理的な縦周波数から $1/\lambda$ を引いた値である。
+
+\section{ポリゴン法へ移すときの差異}
+面 $S_i$ 上の複素振幅を $f_i$ とし、距離だけに依存する核を仮定すると、
+\[
+ \psi_i(\mathbf r)=\int_{S_i} f_i(\mathbf s)K(|\mathbf r-\mathbf s|)\,dS.
+\]
+剛体回転で面積は保存される。回転後の面上振幅が
+$f_i'(R\mathbf s)=f_i(\mathbf s)$ を満たせば、核の距離不変性から
+$\psi_{i,\rm rot}(\mathbf r)=\psi_i(R^{\mathsf T}\mathbf r)$ が成立する。
+方向依存の核では、法線と観測方向を含む回転共変性も必要である。
+
+固定平面波照明のモデル $f_i(\mathbf s)=A_i(\mathbf s)e^{\mathrm i\mathbf k_c\cdot\mathbf s}$ では、
+物体とともに振幅 $A_i$ が移っても、
+\[
+ f_i'(R\mathbf s)=f_i(\mathbf s)e^{\mathrm i(R^{\mathsf T}\mathbf k_c-\mathbf k_c)\cdot\mathbf s}.
+\]
+位相差は面上の位置 $\mathbf s$ に依存するため、単純な波面回転との一致は一般に保証されない。この項を合成ホログラム上の一律の周波数シフトで補えるかも、生成モデルによる。
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+観点 & 点光源法（式21の等方性モデル） & ポリゴン法（面光源モデル）\\\midrule
+発生源 & 位置と重みを持つ離散点 & 面の形状、法線、面内の複素振幅分布\\
+回転則の条件 & 光源重みが保存され、核が距離に依存 & 面上振幅が共回転し、回折核も回転共変\\
+固定照明の影響 & 重みを姿勢依存にする場合は要確認 & 面内に位置依存の位相差が生じ得る\\
+一括変換 & 共通回転に従う成分の和に適用可 & 同じ条件が各面で成立するときに適用可\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{現行実装との照合}
+現行のOriginal生成コードでは面内マスクを一様値で設定し、局所スペクトルの参照座標と重心位相に近軸近似を使う。局所キャリアが物理的な照明を表すかは生成式から確認する必要がある。次は45度から44度への回転について、生成式のキャリアと重心位相を式(14)の項と照合し、近軸近似を平方根式に戻した場合も比較する。有限開口、帯域制限、補間の影響は別に評価する。
+
+\clearpage
+\section{理論上の到達点と今後の検証}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}XX@{}}\toprule
+検討項目 & 現時点の結果\\\midrule
+球面波・平面波の回転則と角スペクトルへの拡張 & 採用した伝搬枝の範囲で導出済み\\
+合成波面に対する変換の線形性 & 同じ変換演算を適用する条件で確認済み\\
+キャリア表現と物理的照明 & 数式上の違いを整理済み\\
+ポリゴン法への適用 & 一般化した面光源モデルで十分条件を導出済み\\
+現行の生成式での成立と複数ポリゴンへの適用 & 未確認・未検証\\\bottomrule
+\end{tabularx}
+\end{center}
+第4節の面光源積分は回転の成立条件を示すための一般化モデルである。
+現行の生成式との対応は第5節で挙げた項を照合して確かめる。
+各面で $f_i'(R\mathbf s)=f_i(\mathbf s)$ と回折核の回転共変性が成立すれば、
+\[
+ \sum_{i=1}^N\psi_{i,\rm rot}(\mathbf r)
+ =\sum_{i=1}^N\psi_i(R^{\mathsf T}\mathbf r)
+ =\psi(R^{\mathsf T}\mathbf r)
+\]
+となる。この条件のもとでは、合成後の波面を一括変換する際に各面の初期傾斜を再参照せずに済む。
+
+\subsection{独立に導出する二つの波面}
+次は松島のポリゴン法の生成理論から出発し、現行コードの近似と符号規約を明示して、以下を独立に求める。
+\begin{enumerate}
+\item $\psi_{i,\mathrm{Original}}^R(\mathbf r)$。頂点・法線・重心を同じ中心まわりで回転し、回転後のポリゴンから再生成する。
+\item $\psi_{i,\mathrm{MC}}^R(\mathbf r)=\psi_i(R^{\mathsf T}\mathbf r)$。回転前の波面に先行研究の回転補償を適用する。ここでは回転中心を原点とする。
+\end{enumerate}
+\[
+ \boxed{\psi_{i,\mathrm{Original}}^R(\mathbf r)
+ \overset{?}{=}\psi_{i,\mathrm{MC}}^R(\mathbf r)}
+\]
+照明条件・記録面・回転中心を揃え、局所キャリア、周波数座標写像、重心位相、近軸近似の4項を比較する。差が残る場合は、どの項で一致が崩れるかを特定する。第2節のスペクトル変換では、周波数座標の面積要素の比としてヤコビアン行列式の絶対値を使う。
+
+\subsection{検証の順序}
+まず生成式と回転補償式を照合する。次に単一ポリゴンで回転後Originalとの複素振幅比較を行い、数式上の差と数値計算の影響を切り分ける。その結果を踏まえ、複数ポリゴンの合成ホログラム1枚からの回転補償を検証する。回転で可視面が変わる場合の適応的な隠面除去は、その後の課題とする。
+
+\begin{thebibliography}{1}\small
+\bibitem{symeonidou} A. Symeonidou et al.,
+\textit{Efficient holographic video generation based on rotational transformation of wavefields},
+Optics Express 27, 37383--37399 (2019).
+\href{https://doi.org/10.1364/OE.27.037383}{doi:10.1364/OE.27.037383}.
+\end{thebibliography}
+\end{document}

@@ -2,6 +2,8 @@
 \usepackage[margin=20mm]{geometry}
 \usepackage{amsmath,booktabs,tabularx}
 \usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \title{研究計画：ポリゴン法ホログラムの回転補償}
 \author{}
 \date{2026年12月4日}
@@ -70,6 +72,51 @@ FFT振幅は共通のdBスケールで表示し、再生像はOriginalと並べ�
 単一面は成功、複数面は失敗 & 個別変換の和と合成波面の一括変換を診断用に比較し、線形処理の誤差と、頂点から再生成したOriginalとの差を切り分ける。\\
 複数面でも成功 & 立方体、次にBunnyへ進み、精度・時間・回転限界を評価する。遮蔽変化への対応は発展課題とする。\\\bottomrule
 \end{tabularx}
+\end{center}
+
+\clearpage
+\section{実験結果に応じたフローチャート}
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw=blue!45!black,fill=blue!5,rounded corners,align=center,
+      text width=48mm,minimum height=10mm,inner sep=2pt},
+  ask/.style={box,fill=orange!12,draw=orange!60!black},
+  edge/.style={-{Stealth[length=2mm]},semithick},
+  labeltext/.style={fill=white,inner sep=1pt,font=\scriptsize},
+  font=\small
+]
+\node[box] (A) at (0,0) {画素ピッチ1\,$\mu$mで式(14)を検証};
+\node[ask] (B) at (0,-1.65) {単一ポリゴンの回転に成功？};
+\node[box] (C) at (0,-3.4) {初期傾斜角を変えて検証};
+\node[ask] (D) at (6,-1.65) {帯域制限の影響が大きい？};
+\node[box,text width=39mm] (E) at (4.6,-3.4) {画素ピッチをさらに小さくする};
+\node[box,text width=39mm] (F) at (8.9,-3.4) {実装・生成式・キャリアを再検証};
+\node[ask] (G) at (0,-5.15) {初期傾斜角に依存せず成功？};
+\node[box] (H) at (0,-6.9) {複数ポリゴンで検証};
+\node[box] (I) at (6,-5.15) {初期傾斜角への依存性を理論解析};
+\node[ask] (J) at (0,-8.65) {複数ポリゴンで成功？};
+\node[box] (K) at (0,-10.4) {3Dモデルで検証};
+\node[box] (L) at (6,-8.65) {重ね合わせ・遮蔽の影響を検証};
+\node[box] (M) at (0,-12.15) {精度・計算時間・回転限界の評価};
+\node[box] (N) at (0,-13.9) {卒業論文};
+
+\draw[edge] (A) -- (B);
+\draw[edge] (B) -- node[labeltext,right] {成功} (C);
+\draw[edge] (B) -- node[labeltext,above] {失敗} (D);
+\draw[edge] (D.south) -- (6,-2.45) -| node[labeltext,pos=.25,above] {はい} (E.north);
+\draw[edge] (D.south) -- (6,-2.45) -| node[labeltext,pos=.25,above] {いいえ} (F.north);
+\draw[edge] (E.south) -- (4.6,-4.25) -- (11.55,-4.25)
+ -- (11.55,-.78) -- (1.75,-.78) -- ([xshift=17.5mm]B.north);
+\draw[semithick] (F.east) -- (11.55,-3.4);
+\draw[edge] (C) -- (G);
+\draw[edge] (G) -- node[labeltext,right] {はい} (H);
+\draw[edge] (G) -- node[labeltext,above] {いいえ} (I);
+\draw[edge] (H) -- (J);
+\draw[edge] (J) -- node[labeltext,right] {はい} (K);
+\draw[edge] (J) -- node[labeltext,above] {いいえ} (L);
+\draw[edge] (K) -- (M);
+\draw[edge] (M) -- (N);
+\end{tikzpicture}
 \end{center}
 
 \clearpage

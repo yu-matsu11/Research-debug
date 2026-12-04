@@ -1,0 +1,65 @@
+\documentclass[a4paper,10pt]{ltjsarticle}
+\usepackage[margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs}
+\title{研究進捗：固定キャリアの回転補償と分散関係}
+\author{}
+\date{2026年11月30日}
+\begin{document}
+\maketitle
+\section{目的と相対30度の実験}
+点光源法で用いられた波面回転をポリゴン法へ適用し、頂点や各面の初期傾斜を再参照せず、合成済みの複素ホログラム1枚から回転後の波面を得ることを目指す。今回、単一三角形の0度のOriginalを入力し、$y$軸まわりの相対$+30$度を指定した。比較先は、頂点と法線を30度回して直接生成したOriginalとした。波長は530\,nm、画素ピッチは$4.5\,\mu$m、回転中心は$(0,0,2\,\mathrm{mm})$とした。
+
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+方式 & PSNR [dB] & SSIM & 帯域外参照率\\\midrule
+従来のキャリアシフトあり & 11.85 & 0.666 & 13.5\%\\
+先行研究の式(14) & 7.61 & 0.462 & 100.0\%\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=.85\linewidth]{global_rotation_relative_plus30/01_+00_to_+30_comparison.png}
+\end{center}
+上段はFFT振幅、下段は2\,mm伝搬後の再生振幅。左から30度Original、従来法、式(14)である。従来法の再生像はOriginalより横に広がった。周波数原点近傍の写像は横幅を約$1/\cos30^\circ$倍にする一方、幾何学的投影では約$\cos30^\circ$倍になる。この比較は幅の変化の向きを説明する一次近似であり、実測倍率ではない。
+
+式(14)は入力帯域内の参照点がなく、出力が全画素ゼロになった。表のPSNR・SSIMはそのゼロ出力とOriginalのホログラム振幅の比較値である。中心周波数の移動量は$|\sin30^\circ|/\lambda\simeq943.4\,\mathrm{mm}^{-1}$、ナイキスト周波数は$111.1\,\mathrm{mm}^{-1}$である。帯域外参照の問題と、次節の生成モデルの等価性は別に検証する。
+
+\clearpage
+\section{固定キャリアのOriginalとの等価性}
+面$i$の姿勢を$Q_i$、重心を$\mathbf c_i$、局所スペクトルを$F_i$とする。$P$は横2成分を取り出す行列、$B_i$は振幅補正項、$\mathbf q_c=k_0\hat{\mathbf z}$、$k_0=1/\lambda$とする。現行コードの参照座標と重心位相を、平方根の縦周波数を使う形で表すと
+\[
+ G_i(\mathbf q)=B_i(\mathbf q)F_i\bigl(PQ_i^{\mathsf T}(\mathbf q-\mathbf q_c)\bigr)
+ e^{-2\pi i(\mathbf q-\mathbf q_c)\cdot\mathbf c_i}.
+\]
+比較では面内座標と面関数が物体とともに回転するものとし、回転中心を原点に取る。Originalの再生成は$Q_i\to RQ_i$、$\mathbf c_i\to R\mathbf c_i$とし、$\mathbf q_c$を固定する。物理波面の回転は入力スペクトルを$R^{\mathsf T}\mathbf q$で参照する。再生成側でも$\mathbf q_c\to R\mathbf q_c$とすれば局所参照座標と重心位相は一致するが、比較対象の固定キャリアOriginalとは条件が変わる。
+
+固定キャリアのまま任意の面で両項を一致させる共通の参照先は
+\[
+ \mathbf q_*=\mathbf q_c+R^{\mathsf T}(\mathbf q-\mathbf q_c)
+\]
+である。出力側で$|\mathbf q|=k_0$を満たすとき、入力参照点の分散関係からのずれは
+\[
+ \boxed{|\mathbf q_*|^2-k_0^2
+ =2(R\mathbf q_c-\mathbf q_c)\cdot(\mathbf q-\mathbf q_c)} .
+\]
+したがって、$R\mathbf q_c=\mathbf q_c$となる$z$軸まわりの回転では分散関係を保つ。一般の$x$・$y$軸回転では、全周波数について両条件を満たせない。これは共通の1点参照型写像に対する制約であり、1枚のホログラムを用いる他の演算まで排除するものではない。
+
+\section{近似誤差の評価}
+$\mathbf q_*=(\alpha,\beta,\gamma_*)^{\mathsf T}$の横成分を保ち、前方伝搬枝の
+$w_{\rm phys}=\sqrt{k_0^2-\alpha^2-\beta^2}$で縦成分を置き換えると、
+\[
+ \Delta w=w_{\rm phys}-\gamma_*
+ =-\frac{2(R\mathbf q_c-\mathbf q_c)\cdot(\mathbf q-\mathbf q_c)}
+ {w_{\rm phys}+\gamma_*}.
+\]
+この式は参照先が伝搬波の範囲内にあり、分母がゼロでない場合に用いる。右手系の$y$軸回転では周波数原点近傍で$\Delta w\simeq-u\sin\theta$となる。これによる局所参照座標と重心位相の差は
+\[
+ \Delta\boldsymbol\xi_i=\Delta w\,PQ_i^{\mathsf T}\hat{\mathbf z},
+ \qquad \Delta\phi_i=-2\pi\Delta w\,c_{i,z}.
+\]
+全ての面が$xy$平面に平行なら局所参照座標の差は消え、同じ奥行きなら位相差は共通化できる。一般の複数面では姿勢と奥行きに応じて異なる。振幅補正とヤコビアンの一致は別途確認が必要である。
+
+次は45度から44度への単一ポリゴン回転で、共通の帯域内における$\Delta w$、局所参照座標の差、重心位相差を評価する。各項を個別に比較してから、近軸近似・ヤコビアン・補間の影響を調べる。この段階では、導出した差が実測の複素誤差にどれだけ寄与するかは未検証である。
+
+\smallskip
+\noindent 参考：A. Symeonidou et al., Optics Express 27, 37383--37399 (2019), doi:10.1364/OE.27.037383.
+\end{document}

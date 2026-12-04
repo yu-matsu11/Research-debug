@@ -1,0 +1,3 @@
+case,input_deg,target_deg,map_deg,method,pivot_z_mm,psnr_db,ssim,complex_relative_error,out_of_band_fraction,output_input_frobenius_ratio,output_input_energy_ratio
+1,0,30,30,carrier,2.0,11.847507796462008,0.6664735282910658,2.0448587982355977,0.1348285675048828,1.0729594591408842,1.1512420009598987
+1,0,30,30,eq14,2.0,7.605593924426727,0.4616169435073932,1.0,1.0,0.0,0.0

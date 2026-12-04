@@ -1,0 +1,12 @@
+2026年11月30日：固定キャリア中心の回転と分散関係への射影
+
+実行: .venv/Scripts/python.exe debug_code/test_global_wavefield_rotation.py --dispersion-projection
+各条件の入力は単一三角形の既存Original複素ホログラム1枚。初期角は入力ファイル選択に使い、変換式は相対角のみを使う。
+波長530 nm、画素ピッチ4.5 µm、回転中心 (0,0,2 mm)、Cubic補間。入力FFT格子外はゼロ。
+
+新方式は R^T(q-q_c)+q_c の横成分を補間に使い、縦成分を前方伝搬枝に置き換えて回転中心への伝搬位相を評価する。差 gamma' - gamma は記録し、面別の誤差補正は行わない。
+式(14)は頂点の能動回転と揃えた逆写像 R^T を使用。中央左のcarrier列は過去の実験と同じキャリアシフト式と符号を保持している。
+
+比較画像は左から目標角Original、従来法、式(14)、新方式。上段はFFT振幅、下段は2 mm伝搬後の再生振幅。
+metrics.csv のPSNRとSSIMはホログラム面の振幅評価。複素相対誤差には全体位相の差も含まれる。
+delta_w.npy と delta_w.png は出力周波数格子上の分布（mm^-1）。delta_w_metrics.csv の最大絶対値・RMSは実際に補間した有効点で集計した。
